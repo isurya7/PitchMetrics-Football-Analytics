@@ -1,0 +1,337 @@
+{% extends "Field_Focus/base.html" %}
+
+{% block content %}
+<style>
+    .hero {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 8rem 2rem 4rem;
+        max-width: 1200px;
+        margin: 0 auto;
+        min-height: 100vh;
+    }
+    
+    .hero-content {
+        flex: 1;
+        padding-right: 2rem;
+    }
+    
+    .hero-content h1 {
+        font-size: 3.5rem;
+        margin-bottom: 1.5rem;
+        line-height: 1.2;
+        color: #2c3e50;
+    }
+    
+    .hero-content h1 span {
+        color: #3498db;
+    }
+    
+    .hero-content p {
+        font-size: 1.2rem;
+        margin-bottom: 2rem;
+        color: #666;
+    }
+    
+    .responsive-image {
+        max-width: 100%;
+        height: auto;
+        border-radius: 8px;
+        box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+        transition: transform 0.3s ease;
+    }
+    
+    .responsive-image:hover {
+        transform: scale(1.02);
+    }
+    
+    .hero-image {
+        flex: 1;
+        text-align: center;
+    }
+    
+    .cta-button {
+        display: inline-block;
+        background-color: #3498db;
+        color: white;
+        padding: 0.8rem 1.5rem;
+        border-radius: 30px;
+        text-decoration: none;
+        font-weight: bold;
+        transition: all 0.3s;
+        box-shadow: 0 4px 15px rgba(52, 152, 219, 0.3);
+    }
+    
+    .cta-button:hover {
+        background-color: #2980b9;
+        transform: translateY(-3px);
+        box-shadow: 0 6px 20px rgba(52, 152, 219, 0.4);
+    }
+    
+    /* Stats Banner */
+    .stats-banner {
+        display: flex;
+        gap: 2rem;
+        margin-top: 2rem;
+        background: rgba(255,255,255,0.1);
+        padding: 1rem;
+        border-radius: 8px;
+        backdrop-filter: blur(5px);
+    }
+    
+    .stat-item {
+        text-align: center;
+    }
+    
+    .stat-value {
+        display: block;
+        font-size: 2rem;
+        font-weight: bold;
+        color: #3498db;
+    }
+    
+    .stat-label {
+        font-size: 0.9rem;
+        opacity: 0.8;
+    }
+    
+    /* Features Section */
+    .features {
+        display: flex;
+        justify-content: space-around;
+        padding: 4rem 2rem;
+        max-width: 1200px;
+        margin: 0 auto;
+        flex-wrap: wrap;
+    }
+    
+    .feature-card {
+        background: white;
+        padding: 2rem;
+        border-radius: 10px;
+        width: 30%;
+        min-width: 250px;
+        margin: 1rem;
+        text-align: center;
+        box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+        transition: transform 0.3s, box-shadow 0.3s;
+    }
+    
+    .feature-card:hover {
+        transform: translateY(-10px);
+        box-shadow: 0 15px 30px rgba(0, 0, 0, 0.1);
+    }
+    
+    .feature-card .icon {
+        font-size: 3rem;
+        margin-bottom: 1rem;
+    }
+    
+    .feature-card h3 {
+        margin-bottom: 1rem;
+        color: #2c3e50;
+    }
+    
+    .feature-highlight {
+        margin-top: 0.5rem;
+        padding: 0.5rem;
+        background: rgba(0,0,0,0.05);
+        border-radius: 4px;
+        font-size: 0.9rem;
+    }
+    
+    /* Recent Matches Section */
+    .recent-matches {
+        max-width: 1200px;
+        margin: 4rem auto;
+        padding: 0 2rem;
+    }
+    
+    .recent-matches h2 {
+        text-align: center;
+        margin-bottom: 2rem;
+        color: #2c3e50;
+    }
+    
+    .matches-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+        gap: 1.5rem;
+    }
+    
+    .match-card {
+        background: white;
+        padding: 1.5rem;
+        border-radius: 8px;
+        box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        transition: transform 0.3s ease;
+    }
+    
+    .match-card:hover {
+        transform: translateY(-5px);
+    }
+    
+    .match-card .teams {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 0.5rem;
+    }
+    
+    .match-card .score {
+        font-weight: bold;
+        font-size: 1.2rem;
+        color: #e74c3c;
+    }
+    
+    .match-card .match-meta {
+        display: flex;
+        justify-content: space-between;
+        font-size: 0.9rem;
+        color: #666;
+    }
+    
+    /* Animations */
+    .animate-pop-in {
+        animation: popIn 0.8s cubic-bezier(0.075, 0.82, 0.165, 1) forwards;
+        opacity: 0;
+    }
+    
+    .animate-slide-in {
+        animation: slideIn 1s ease-out forwards;
+        opacity: 0;
+        animation-delay: 0.2s;
+    }
+    
+    .animate-fade-in {
+        animation: fadeIn 0.8s ease-in forwards;
+        opacity: 0;
+    }
+    
+    @keyframes popIn {
+        0% { opacity: 0; transform: scale(0.8); }
+        100% { opacity: 1; transform: scale(1); }
+    }
+    
+    @keyframes slideIn {
+        0% { opacity: 0; transform: translateX(20%); }
+        100% { opacity: 1; transform: translateX(0); }
+    }
+    
+    @keyframes fadeIn {
+        from { opacity: 0; }
+        to { opacity: 1; }
+    }
+    
+    /* Responsive Design */
+    @media (max-width: 768px) {
+        .hero {
+            flex-direction: column;
+            text-align: center;
+            padding-top: 6rem;
+        }
+        
+        .hero-content {
+            padding-right: 0;
+            margin-bottom: 2rem;
+        }
+        
+        .feature-card {
+            width: 100%;
+        }
+        
+        .stats-banner {
+            flex-direction: column;
+            gap: 1rem;
+        }
+    }
+</style>
+<section class="hero">
+    <div class="hero-content">
+        <h1 class="animate-pop-in">Revolutionize Your <span>Football Analytics</span></h1>
+        <p class="animate-pop-in">Advanced metrics and visualization tools for teams and players</p>
+        <a href="{% url 'player-list' %}" class="cta-button animate-pop-in">Get Started</a>
+        
+        <!-- Dynamic Stats Banner -->
+        <div class="stats-banner animate-pop-in">
+            {% if top_team %}
+            <div class="stat-item">
+                <span class="stat-value">{{ top_team.recent_wins }}</span>
+                <span class="stat-label">Wins by {{ top_team.name }} (Last 30 days)</span>
+            </div>
+            {% endif %}
+            
+            {% if top_players %}
+            <div class="stat-item">
+                <span class="stat-value">{{ top_players.0.total_contributions }}</span>
+                <span class="stat-label">Goals+Assists by {{ top_players.0.full_name }}</span>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+    <div class="hero-image animate-slide-in">
+        <img src="https://images.unsplash.com/photo-1540747913346-19e32dc3e97e?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1200&q=80" 
+             alt="Football Field"
+             class="responsive-image">
+    </div>
+</section>
+
+<section class="features">
+    <div class="feature-card animate-fade-in">
+        <div class="icon">📊</div>
+        <h3>Player Stats</h3>
+        <p>Track {{ Player.objects.count }}+ players with detailed metrics</p>
+        {% if top_players %}
+        <div class="feature-highlight">
+            Current leader: {{ top_players.0.full_name }} ({{ top_players.0.total_contributions }} G+A)
+        </div>
+        {% endif %}
+    </div>
+    
+    <div class="feature-card animate-fade-in">
+        <div class="icon">⚽</div>
+        <h3>Match Analysis</h3>
+        <p>Break down {{ Match.objects.count }}+ matches with advanced tools</p>
+        {% if recent_matches %}
+        <div class="feature-highlight">
+            Latest: {{ recent_matches.0.home_team }} {{ recent_matches.0.home_score }}-{{ recent_matches.0.away_score }} {{ recent_matches.0.away_team }}
+        </div>
+        {% endif %}
+    </div>
+    
+    <div class="feature-card animate-fade-in">
+        <div class="icon">📈</div>
+        <h3>Trends & Insights</h3>
+        <p>Identify patterns across {{ Team.objects.count }} teams</p>
+        {% if top_team %}
+        <div class="feature-highlight">
+            Top form: {{ top_team.name }} with {{ top_team.recent_wins }} recent wins
+        </div>
+        {% endif %}
+    </div>
+</section>
+
+<!-- Recent Matches Section -->
+{% if recent_matches %}
+<section class="recent-matches">
+    <h2>Recent Results</h2>
+    <div class="matches-grid">
+        {% for match in recent_matches %}
+        <div class="match-card">
+            <div class="teams">
+                <span class="team home">{{ match.home_team }}</span>
+                <span class="score">{{ match.home_score }} - {{ match.away_score }}</span>
+                <span class="team away">{{ match.away_team }}</span>
+            </div>
+            <div class="match-meta">
+                <span class="competition">{{ match.get_competition_display }}</span>
+                <span class="date">{{ match.match_date|date:"M d, Y" }}</span>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</section>
+{% endif %}
+
+{% endblock %}

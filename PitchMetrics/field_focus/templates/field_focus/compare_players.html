@@ -1,0 +1,733 @@
+{% extends "Field_Focus/base.html" %}
+{% load static %}
+
+{% block content %}
+<div class="comparison-container">
+    <style>
+        /* Main Container */
+        .comparison-container {
+            max-width: 1400px;
+            margin: 2rem auto;
+            padding: 2rem;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 0 30px rgba(0,0,0,0.08);
+            font-family: 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+        }
+
+        /* Header */
+        .comparison-container h1 {
+            color: #2c3e50;
+            font-size: 2.5rem;
+            margin-bottom: 1.5rem;
+            font-weight: 700;
+            text-align: center;
+            border-bottom: 2px solid #3498db;
+            padding-bottom: 1rem;
+        }
+
+        /* Comparison Selector */
+        .comparison-selector {
+            display: flex;
+            justify-content: center;
+            margin-bottom: 2rem;
+            border-bottom: 1px solid #ecf0f1;
+            padding-bottom: 1rem;
+        }
+
+        .comparison-selector button {
+            background: none;
+            border: none;
+            padding: 0.75rem 1.5rem;
+            margin: 0 0.5rem;
+            font-size: 1rem;
+            cursor: pointer;
+            color: #7f8c8d;
+            border-bottom: 3px solid transparent;
+            transition: all 0.3s ease;
+        }
+
+        .comparison-selector button.active {
+            color: #3498db;
+            border-bottom: 3px solid #3498db;
+            font-weight: 500;
+        }
+
+        .comparison-selector button:hover {
+            color: #3498db;
+        }
+
+        /* Forms */
+        .comparison-form {
+            background: #f8f9fa;
+            padding: 1.5rem;
+            border-radius: 8px;
+            margin-bottom: 2rem;
+            box-shadow: inset 0 0 10px rgba(0,0,0,0.05);
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 2rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .form-group {
+            margin-bottom: 1rem;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            color: #2c3e50;
+            font-weight: 500;
+        }
+
+        select, input {
+            width: 100%;
+            padding: 0.75rem 1rem;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            font-size: 1rem;
+            background: white;
+            transition: all 0.3s ease;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+        }
+
+        select:focus, input:focus {
+            border-color: #3498db;
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(52, 152, 219, 0.2);
+        }
+
+        /* Buttons */
+        .compare-btn {
+            background: #3498db;
+            color: white;
+            border: none;
+            padding: 0.75rem 1.5rem;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 1rem;
+            font-weight: 500;
+            transition: all 0.3s ease;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+            display: block;
+            margin: 0 auto;
+        }
+
+        .compare-btn:hover {
+            background: #2980b9;
+            transform: translateY(-1px);
+            box-shadow: 0 4px 8px rgba(0,0,0,0.15);
+        }
+
+        .compare-btn:active {
+            transform: translateY(0);
+        }
+
+        /* Charts */
+        .chart-section {
+            margin: 3rem 0;
+        }
+
+        .chart-container {
+            background: white;
+            border-radius: 8px;
+            padding: 1.5rem;
+            box-shadow: 0 0 15px rgba(0,0,0,0.08);
+            height: 400px;
+            position: relative;
+            margin-bottom: 2rem;
+        }
+
+        .chart-container h3 {
+            margin-top: 0;
+            color: #2c3e50;
+            font-size: 1.25rem;
+            text-align: center;
+            margin-bottom: 1.5rem;
+        }
+
+        /* Data Tables */
+        .data-table {
+            margin-top: 3rem;
+            overflow-x: auto;
+        }
+
+        .data-table h2 {
+            color: #2c3e50;
+            font-size: 1.5rem;
+            margin-bottom: 1rem;
+            padding-bottom: 0.5rem;
+            border-bottom: 1px solid #ecf0f1;
+            text-align: center;
+        }
+
+        .comparison-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.95rem;
+            box-shadow: 0 0 20px rgba(0,0,0,0.05);
+        }
+
+        .comparison-table th {
+            background: #2c3e50;
+            color: white;
+            padding: 1rem;
+            text-align: left;
+            font-weight: 500;
+        }
+
+        .comparison-table td {
+            padding: 1rem;
+            border-bottom: 1px solid #ecf0f1;
+            color: #34495e;
+        }
+
+        .comparison-table tr:nth-child(even) {
+            background-color: #f8f9fa;
+        }
+
+        .comparison-table tr:hover {
+            background-color: #ebf5fb;
+        }
+
+        /* Player/Team Info */
+        .entity-info {
+            display: flex;
+            align-items: center;
+            margin-bottom: 1.5rem;
+        }
+
+        .entity-info img {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            object-fit: cover;
+            margin-right: 1.5rem;
+            border: 3px solid #ecf0f1;
+        }
+
+        .entity-details h3 {
+            margin: 0;
+            color: #2c3e50;
+            font-size: 1.5rem;
+        }
+
+        .entity-details p {
+            margin: 0.25rem 0;
+            color: #7f8c8d;
+        }
+
+        /* Error Message */
+        .error-message {
+            background: #e74c3c;
+            color: white;
+            padding: 1rem;
+            border-radius: 6px;
+            margin-bottom: 2rem;
+            text-align: center;
+        }
+
+        /* Responsive Design */
+        @media (max-width: 992px) {
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .comparison-container {
+                padding: 1rem;
+            }
+            
+            .comparison-container h1 {
+                font-size: 2rem;
+            }
+            
+            .comparison-form {
+                padding: 1rem;
+            }
+            
+            .chart-container {
+                height: 300px;
+            }
+        }
+    </style>
+
+    <h1>Football Comparison Tool</h1>
+    
+    <div class="comparison-selector">
+        <button id="player-compare-btn" class="active">Compare Players</button>
+        <button id="team-compare-btn">Compare Teams</button>
+    </div>
+    
+    <!-- Player Comparison Form -->
+    <div id="player-comparison-form" class="comparison-form">
+        <form method="GET" action="{% url 'compare-players' %}">
+            <div class="form-grid">
+                <div class="form-group">
+                    <label for="player1">Player 1</label>
+                    <select id="player1" name="player1" required>
+                        <option value="">Select Player 1</option>
+                        {% for player in all_players %}
+                        <option value="{{ player.id }}">{{ player.full_name }} ({{ player.team.name }}) - {{ player.get_position_display }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label for="player2">Player 2</label>
+                    <select id="player2" name="player2" required>
+                        <option value="">Select Player 2</option>
+                        {% for player in all_players %}
+                        <option value="{{ player.id }}">{{ player.full_name }} ({{ player.team.name }}) - {{ player.get_position_display }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+            </div>
+            
+            <button type="submit" class="compare-btn">Compare Players</button>
+        </form>
+    </div>
+    
+    <!-- Team Comparison Form -->
+    <div id="team-comparison-form" class="comparison-form" style="display: none;">
+        <form method="GET" action="{% url 'compare-players' %}">
+            <div class="form-grid">
+                <div class="form-group">
+                    <label for="team1">Team 1</label>
+                    <select id="team1" name="team1" required>
+                        <option value="">Select Team 1</option>
+                        {% for team in all_teams %}
+                        <option value="{{ team.id }}">{{ team.name }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label for="team2">Team 2</label>
+                    <select id="team2" name="team2" required>
+                        <option value="">Select Team 2</option>
+                        {% for team in all_teams %}
+                        <option value="{{ team.id }}">{{ team.name }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+            </div>
+            
+            <button type="submit" class="compare-btn">Compare Teams</button>
+        </form>
+    </div>
+    
+    {% if error %}
+        <div class="error-message">
+            {{ error }}
+        </div>
+    {% endif %}
+    
+    {% if comparison_type == 'players' and player1 and player2 %}
+        <!-- Player Comparison Results -->
+        <div class="entity-info">
+    {% if player1.profile_pic %}
+    <img src="{{ player1.profile_pic.url }}" alt="{{ player1.full_name }}">
+    {% else %}
+    <img src="{% static 'images/default_player.png' %}" alt="{{ player1.full_name }}">
+    {% endif %}
+    <div class="entity-details">
+        <h3>{{ player1.full_name }}</h3>
+        <p>{{ player1.team.name }} | {{ player1.get_position_display }} | #{{ player1.jersey_number }}</p>
+        <p>{{ player1.nationality }} | {{ player1.height }} | {{ player1.weight }}kg</p>
+    </div>
+</div>
+
+<div class="entity-info">
+    {% if player2.profile_pic %}
+    <img src="{{ player2.profile_pic.url }}" alt="{{ player2.full_name }}">
+    {% else %}
+    <img src="{% static 'images/default_player.png' %}" alt="{{ player2.full_name }}">
+    {% endif %}
+    <div class="entity-details">
+        <h3>{{ player2.full_name }}</h3>
+        <p>{{ player2.team.name }} | {{ player2.get_position_display }} | #{{ player2.jersey_number }}</p>
+        <p>{{ player2.nationality }} | {{ player2.height }} | {{ player2.weight }}kg</p>
+    </div>
+</div>
+        
+        <div class="chart-section">
+            <div class="chart-container">
+                <h3>{{ player1.first_name }} vs {{ player2.first_name }} - Performance Radar</h3>
+                <canvas id="radarChart"></canvas>
+            </div>
+            
+            <div class="chart-container">
+                <h3>Key Statistics Comparison</h3>
+                <canvas id="barChart"></canvas>
+            </div>
+        </div>
+        
+        <div class="data-table">
+            <h2>Detailed Statistics Comparison</h2>
+            <table class="comparison-table">
+                <thead>
+                    <tr>
+                        <th>Statistic</th>
+                        <th>{{ player1.first_name }}</th>
+                        <th>{{ player2.first_name }}</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>Average Rating</td>
+                        <td>{{ player1_data.0 }}</td>
+                        <td>{{ player2_data.0 }}</td>
+                    </tr>
+                    <tr>
+                        <td>Total Goals</td>
+                        <td>{{ player1_data.1 }}</td>
+                        <td>{{ player2_data.1 }}</td>
+                    </tr>
+                    <tr>
+                        <td>Total Assists</td>
+                        <td>{{ player1_data.2 }}</td>
+                        <td>{{ player2_data.2 }}</td>
+                    </tr>
+                    <tr>
+                        <td>Shots on Target</td>
+                        <td>{{ player1_data.3 }}</td>
+                        <td>{{ player2_data.3 }}</td>
+                    </tr>
+                    <tr>
+                        <td>Pass Accuracy (%)</td>
+                        <td>{{ player1_data.4 }}</td>
+                        <td>{{ player2_data.4 }}</td>
+                    </tr>
+                    <tr>
+                        <td>Tackles</td>
+                        <td>{{ player1_data.5 }}</td>
+                        <td>{{ player2_data.5 }}</td>
+                    </tr>
+                    <tr>
+                        <td>Interceptions</td>
+                        <td>{{ player1_data.6 }}</td>
+                        <td>{{ player2_data.6 }}</td>
+                    </tr>
+                    <tr>
+                        <td>Dribble Success (%)</td>
+                        <td>{{ player1_data.7 }}</td>
+                        <td>{{ player2_data.7 }}</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    
+    {% elif comparison_type == 'teams' and team1 and team2 %}
+        <!-- Team Comparison Results -->
+        <div class="entity-info">
+            <img src="{{ team1.logo.url }}" alt="{{ team1.name }}" onerror="this.src='{% static 'images/default_team.png' %}'">
+            <div class="entity-details">
+                <h3>{{ team1.name }}</h3>
+                <p>Founded: {{ team1.founded }}</p>
+            </div>
+        </div>
+        
+        <div class="entity-info">
+            <img src="{{ team2.logo.url }}" alt="{{ team2.name }}" onerror="this.src='{% static 'images/default_team.png' %}'">
+            <div class="entity-details">
+                <h3>{{ team2.name }}</h3>
+                <p>Founded: {{ team2.founded }}</p>
+            </div>
+        </div>
+        
+        <div class="chart-section">
+            <div class="chart-container">
+                <h3>{{ team1.name }} vs {{ team2.name }} - Performance Radar</h3>
+                <canvas id="teamRadarChart"></canvas>
+            </div>
+            
+            <div class="chart-container">
+                <h3>Key Statistics Comparison</h3>
+                <canvas id="teamBarChart"></canvas>
+            </div>
+        </div>
+        
+        <div class="data-table">
+            <h2>Detailed Statistics Comparison</h2>
+            <table class="comparison-table">
+                <thead>
+                    <tr>
+                        <th>Statistic</th>
+                        <th>{{ team1.name }}</th>
+                        <th>{{ team2.name }}</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>Average Possession (%)</td>
+                        <td>{{ team1_data.0 }}</td>
+                        <td>{{ team2_data.0 }}</td>
+                    </tr>
+                    <tr>
+                        <td>Shots per Game</td>
+                        <td>{{ team1_data.1 }}</td>
+                        <td>{{ team2_data.1 }}</td>
+                    </tr>
+                    <tr>
+                        <td>Shots on Target</td>
+                        <td>{{ team1_data.2 }}</td>
+                        <td>{{ team2_data.2 }}</td>
+                    </tr>
+                    <tr>
+                        <td>Corners per Game</td>
+                        <td>{{ team1_data.3 }}</td>
+                        <td>{{ team2_data.3 }}</td>
+                    </tr>
+                    <tr>
+                        <td>Pass Accuracy (%)</td>
+                        <td>{{ team1_data.4 }}</td>
+                        <td>{{ team2_data.4 }}</td>
+                    </tr>
+                    <tr>
+                        <td>Distance Covered (km)</td>
+                        <td>{{ team1_data.5 }}</td>
+                        <td>{{ team2_data.5 }}</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    {% endif %}
+</div>
+
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@3.7.1/dist/chart.min.js"></script>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Toggle between player and team comparison forms
+    const playerBtn = document.getElementById('player-compare-btn');
+    const teamBtn = document.getElementById('team-compare-btn');
+    const playerForm = document.getElementById('player-comparison-form');
+    const teamForm = document.getElementById('team-comparison-form');
+    
+    playerBtn.addEventListener('click', function() {
+        playerBtn.classList.add('active');
+        teamBtn.classList.remove('active');
+        playerForm.style.display = 'block';
+        teamForm.style.display = 'none';
+    });
+    
+    teamBtn.addEventListener('click', function() {
+        teamBtn.classList.add('active');
+        playerBtn.classList.remove('active');
+        teamForm.style.display = 'block';
+        playerForm.style.display = 'none';
+    });
+    
+    // Initialize charts if comparison data exists
+    {% if comparison_type == 'players' and player1 and player2 %}
+        const radarCtx = document.getElementById('radarChart').getContext('2d');
+        const barCtx = document.getElementById('barChart').getContext('2d');
+        
+        const chartLabels = JSON.parse('{{ chart_labels|escapejs }}');
+        const player1Data = JSON.parse('{{ player1_json|escapejs }}');
+        const player2Data = JSON.parse('{{ player2_json|escapejs }}');
+        
+        // Radar Chart
+        new Chart(radarCtx, {
+            type: 'radar',
+            data: {
+                labels: chartLabels,
+                datasets: [
+                    {
+                        label: '{{ player1.first_name }}',
+                        data: player1Data,
+                        backgroundColor: 'rgba(231, 76, 60, 0.2)',
+                        borderColor: 'rgba(231, 76, 60, 1)',
+                        borderWidth: 2,
+                        pointBackgroundColor: 'rgba(231, 76, 60, 1)'
+                    },
+                    {
+                        label: '{{ player2.first_name }}',
+                        data: player2Data,
+                        backgroundColor: 'rgba(52, 152, 219, 0.2)',
+                        borderColor: 'rgba(52, 152, 219, 1)',
+                        borderWidth: 2,
+                        pointBackgroundColor: 'rgba(52, 152, 219, 1)'
+                    }
+                ]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                scales: {
+                    r: {
+                        angleLines: {
+                            display: true
+                        },
+                        suggestedMin: 0,
+                        ticks: {
+                            stepSize: 5
+                        }
+                    }
+                },
+                plugins: {
+                    legend: {
+                        position: 'top',
+                    },
+                    title: {
+                        display: true,
+                        text: 'Player Performance Comparison'
+                    }
+                }
+            }
+        });
+        
+        // Bar Chart
+        new Chart(barCtx, {
+            type: 'bar',
+            data: {
+                labels: chartLabels,
+                datasets: [
+                    {
+                        label: '{{ player1.first_name }}',
+                        data: player1Data,
+                        backgroundColor: 'rgba(231, 76, 60, 0.7)',
+                        borderColor: 'rgba(231, 76, 60, 1)',
+                        borderWidth: 1
+                    },
+                    {
+                        label: '{{ player2.first_name }}',
+                        data: player2Data,
+                        backgroundColor: 'rgba(52, 152, 219, 0.7)',
+                        borderColor: 'rgba(52, 152, 219, 1)',
+                        borderWidth: 1
+                    }
+                ]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                scales: {
+                    y: {
+                        beginAtZero: true
+                    }
+                },
+                plugins: {
+                    legend: {
+                        position: 'top',
+                    },
+                    title: {
+                        display: true,
+                        text: 'Key Statistics Comparison'
+                    }
+                }
+            }
+        });
+    
+    {% elif comparison_type == 'teams' and team1 and team2 %}
+        const teamRadarCtx = document.getElementById('teamRadarChart').getContext('2d');
+        const teamBarCtx = document.getElementById('teamBarChart').getContext('2d');
+        
+        const teamChartLabels = JSON.parse('{{ chart_labels|escapejs }}');
+        const team1Data = JSON.parse('{{ team1_json|escapejs }}');
+        const team2Data = JSON.parse('{{ team2_json|escapejs }}');
+        
+        // Team Radar Chart
+        new Chart(teamRadarCtx, {
+            type: 'radar',
+            data: {
+                labels: teamChartLabels,
+                datasets: [
+                    {
+                        label: '{{ team1.name }}',
+                        data: team1Data,
+                        backgroundColor: 'rgba(46, 204, 113, 0.2)',
+                        borderColor: 'rgba(46, 204, 113, 1)',
+                        borderWidth: 2,
+                        pointBackgroundColor: 'rgba(46, 204, 113, 1)'
+                    },
+                    {
+                        label: '{{ team2.name }}',
+                        data: team2Data,
+                        backgroundColor: 'rgba(155, 89, 182, 0.2)',
+                        borderColor: 'rgba(155, 89, 182, 1)',
+                        borderWidth: 2,
+                        pointBackgroundColor: 'rgba(155, 89, 182, 1)'
+                    }
+                ]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                scales: {
+                    r: {
+                        angleLines: {
+                            display: true
+                        },
+                        suggestedMin: 0,
+                        ticks: {
+                            stepSize: 10
+                        }
+                    }
+                },
+                plugins: {
+                    legend: {
+                        position: 'top',
+                    },
+                    title: {
+                        display: true,
+                        text: 'Team Performance Comparison'
+                    }
+                }
+            }
+        });
+        
+        // Team Bar Chart
+        new Chart(teamBarCtx, {
+            type: 'bar',
+            data: {
+                labels: teamChartLabels,
+                datasets: [
+                    {
+                        label: '{{ team1.name }}',
+                        data: team1Data,
+                        backgroundColor: 'rgba(46, 204, 113, 0.7)',
+                        borderColor: 'rgba(46, 204, 113, 1)',
+                        borderWidth: 1
+                    },
+                    {
+                        label: '{{ team2.name }}',
+                        data: team2Data,
+                        backgroundColor: 'rgba(155, 89, 182, 0.7)',
+                        borderColor: 'rgba(155, 89, 182, 1)',
+                        borderWidth: 1
+                    }
+                ]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                scales: {
+                    y: {
+                        beginAtZero: true
+                    }
+                },
+                plugins: {
+                    legend: {
+                        position: 'top',
+                    },
+                    title: {
+                        display: true,
+                        text: 'Key Statistics Comparison'
+                    }
+                }
+            }
+        });
+    {% endif %}
+});
+</script>
+{% endblock %}

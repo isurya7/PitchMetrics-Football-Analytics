@@ -1,0 +1,142 @@
+{% extends "Field_Focus/base.html" %}
+{% load static %}
+
+{% block content %}
+<style>
+    .about-section {
+        padding: 3rem 2rem;
+        background: #f9f9f9;
+        max-width: 1200px;
+        margin: 0 auto;
+    }
+
+    .page-title {
+        text-align: center;
+        margin-bottom: 2rem;
+        color: #2c3e50;
+        font-size: 2.5rem;
+    }
+
+    .about-content {
+        display: grid;
+        grid-template-columns: auto 1fr; /* Changed to auto for natural image width */
+        gap: 3rem;
+        align-items: center;
+    }
+
+    .about-image {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        height: 100%;
+        padding: 1rem;
+        width: fit-content; /* Added to contain natural image size */
+    }
+
+    .about-image img {
+        max-width: 100%;
+        height: auto; /* Changed to maintain aspect ratio */
+        max-height: 500px; /* Increased slightly */
+        border-radius: 10px;
+        box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        object-fit: contain; /* Changed from cover to contain */
+    }
+
+    /* Rest remains exactly the same */
+    .about-text h2 {
+        color: #3498db;
+        margin: 1.5rem 0 1rem;
+    }
+
+    .features-list {
+        margin: 1rem 0 2rem;
+        padding-left: 1.5rem;
+    }
+
+    .features-list li {
+        margin-bottom: 0.5rem;
+    }
+
+    .team-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 2rem;
+        margin-top: 1.5rem;
+    }
+
+    .team-member {
+        text-align: center;
+    }
+
+    .team-member img {
+        width: 150px;
+        height: 150px;
+        border-radius: 50%;
+        object-fit: cover;
+        margin-bottom: 1rem;
+        border: 3px solid #3498db;
+    }
+
+    @media (max-width: 768px) {
+        .about-content {
+            grid-template-columns: 1fr;
+        }
+        
+        .about-image {
+            margin-bottom: 2rem;
+            width: 100%; /* Full width on mobile */
+        }
+        
+        .about-image img {
+            max-width: 100%;
+        }
+    }
+</style>
+
+<section class="about-section">
+    <h1 class="page-title animate-pop-in">About PitchMetrics</h1>
+    
+    <div class="about-content">
+        <div class="about-image animate-slide-in">
+            <img src="{% static 'field_focus/images/ -12.jpg' %}" 
+                 alt="Football analytics team reviewing player data">
+        </div>
+        
+        <div class="about-text">
+            <h2>Our Mission</h2>
+            <p>
+                PitchMetrics provides cutting-edge football analytics to help teams 
+                and players maximize their performance through data-driven insights.
+            </p>
+            
+            <h2>Features</h2>
+            <ul class="features-list">
+                <li>Comprehensive player statistics tracking</li>
+                <li>Match performance analysis</li>
+                <li>Position-specific metrics</li>
+                <li>Interactive data visualization</li>
+                <li>Player comparison tools</li>
+            </ul>
+            
+            <h2>The Team</h2>
+            <div class="team-grid">
+                <div class="team-member">
+                    <img src="{% static 'field_focus/images/data_analyst.jpg' %}" alt="Head Analyst">
+                    <h3>Surya Pramanik</h3>
+                    <p>Head Analyst</p>
+                </div>
+                <div class="team-member">
+                    <img src="{% static 'field_focus/images/a54480ab-4071-4f33-9438-6541527a2012.JPG' %}" alt="Data Scientist">
+                    <h3>Devashish Agarwala</h3>
+                    <p>Data Collector</p>
+                </div>
+                <div class="team-member">
+                    <img src="{% static 'field_focus/images/1b4a149d-1840-465f-b576-8326c04c9f68.JPG' %}" alt="Data Scientist">
+                    <h3>Suman Maity</h3>
+                    <p>Web Designer</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

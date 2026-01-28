@@ -1,0 +1,197 @@
+{% extends "Field_Focus/base.html" %}
+
+{% block content %}
+<style>
+    .analytics-container {
+        max-width: 1200px;
+        margin: 0 auto;
+        padding: 2rem;
+        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+    
+    .page-title {
+        text-align: center;
+        margin-bottom: 2rem;
+        color: #2c3e50;
+        font-size: 2.5rem;
+    }
+    
+    .grid-container {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 2rem;
+        margin-bottom: 3rem;
+    }
+    
+    .analytics-card {
+        background: white;
+        border-radius: 10px;
+        padding: 1.5rem;
+        box-shadow: 0 3px 10px rgba(0,0,0,0.1);
+    }
+    
+    .analytics-card h2 {
+        color: #2c3e50;
+        border-bottom: 2px solid #3498db;
+        padding-bottom: 0.5rem;
+        margin-bottom: 1rem;
+    }
+    
+    .analytics-table {
+        width: 100%;
+        border-collapse: collapse;
+        margin-top: 1rem;
+    }
+    
+    .analytics-table th {
+        background: #2c3e50;
+        color: white;
+        padding: 0.75rem;
+        text-align: left;
+    }
+    
+    .analytics-table td {
+        padding: 0.75rem;
+        border-bottom: 1px solid #ecf0f1;
+    }
+    
+    .analytics-table tr:nth-child(even) {
+        background-color: #f8f9fa;
+    }
+    
+    .highlight {
+        font-weight: bold;
+        color: #e74c3c;
+    }
+    
+    .player-link {
+        color: #3498db;
+        text-decoration: none;
+    }
+    
+    .player-link:hover {
+        text-decoration: underline;
+    }
+    
+    @media (max-width: 768px) {
+        .grid-container {
+            grid-template-columns: 1fr;
+        }
+        
+        .analytics-container {
+            padding: 1rem;
+        }
+    }
+</style>
+
+<div class="analytics-container">
+    <h1 class="page-title">Goals & Assists Analytics</h1>
+    
+    {% if scorers or playmakers or recent_data %}
+    <div class="grid-container">
+        <!-- Top Scorers -->
+        <section class="analytics-card">
+            <h2>Top Scorers</h2>
+            {% if scorers %}
+            <table class="analytics-table">
+                <thead>
+                    <tr>
+                        <th>Player</th>
+                        <th>Goals</th>
+                        <th>xG</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for player in scorers %}
+                    <tr>
+                        <td>
+                            <a href="{% url 'player-detail' player.id %}" class="player-link">
+                                {{ player.first_name }} {{ player.last_name }}
+                            </a>
+                        </td>
+                        <td class="highlight">{{ player.total_goals|default:"0" }}</td>
+                        <td>{{ player.total_xg|floatformat:1|default:"0.0" }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+            {% else %}
+            <p>No scoring data available</p>
+            {% endif %}
+        </section>
+
+        <!-- Top Playmakers -->
+        <section class="analytics-card">
+            <h2>Top Playmakers</h2>
+            {% if playmakers %}
+            <table class="analytics-table">
+                <thead>
+                    <tr>
+                        <th>Player</th>
+                        <th>Assists</th>
+                        <th>xA</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for player in playmakers %}
+                    <tr>
+                        <td>
+                            <a href="{% url 'player-detail' player.id %}" class="player-link">
+                                {{ player.first_name }} {{ player.last_name }}
+                            </a>
+                        </td>
+                        <td class="highlight">{{ player.total_assists|default:"0" }}</td>
+                        <td>{{ player.total_xa|floatformat:1|default:"0.0" }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+            {% else %}
+            <p>No assist data available</p>
+            {% endif %}
+        </section>
+    </div>
+
+    <!-- Recent Performances -->
+    <section class="analytics-card">
+        <h2>Recent Performances</h2>
+        {% if recent_data %}
+        <table class="analytics-table">
+            <thead>
+                <tr>
+                    <th>Match</th>
+                    <th>Player</th>
+                    <th>G</th>
+                    <th>A</th>
+                    <th>xG</th>
+                    <th>xA</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for perf in recent_data %}
+                <tr>
+                    <td>{{ perf.match.home_team }} vs {{ perf.match.away_team }}</td>
+                    <td>
+                        <a href="{% url 'player-detail' perf.player.id %}" class="player-link">
+                            {{ perf.player.first_name }} {{ perf.player.last_name }}
+                        </a>
+                    </td>
+                    <td>{{ perf.goals|default:"0" }}</td>
+                    <td>{{ perf.assists|default:"0" }}</td>
+                    <td>{{ perf.expected_goals|floatformat:2|default:"0.00" }}</td>
+                    <td>{{ perf.expected_assists|floatformat:2|default:"0.00" }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        {% else %}
+        <p>No recent performance data available</p>
+        {% endif %}
+    </section>
+    {% else %}
+    <div class="analytics-card">
+        <p>No analytics data available yet.</p>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

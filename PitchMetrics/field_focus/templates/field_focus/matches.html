@@ -1,0 +1,246 @@
+{% extends "Field_Focus/base.html" %}
+
+{% block content %}
+<style>
+    .matches-section {
+        padding: 2rem;
+        background: #f8f9fa;
+        max-width: 1200px;
+        margin: 0 auto;
+    }
+
+    .section-title {
+        font-size: 2.5rem;
+        color: #2c3e50;
+        margin-bottom: 2rem;
+        text-align: center;
+    }
+
+    .match-filters {
+        display: flex;
+        justify-content: center;
+        gap: 1rem;
+        margin-bottom: 2rem;
+    }
+
+    .filter-select {
+        padding: 0.5rem 1rem;
+        border-radius: 20px;
+        border: 1px solid #ddd;
+        background: white;
+        font-size: 1rem;
+    }
+
+    .matches-timeline {
+        max-width: 800px;
+        margin: 0 auto;
+    }
+
+    .match-item {
+        display: flex;
+        background: white;
+        border-radius: 10px;
+        overflow: hidden;
+        box-shadow: 0 3px 10px rgba(0,0,0,0.1);
+        margin-bottom: 1.5rem;
+        transition: transform 0.3s ease;
+    }
+
+    .match-item:hover {
+        transform: translateX(5px);
+    }
+
+    .match-date {
+        background: #2c3e50;
+        color: white;
+        padding: 1rem;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        min-width: 70px;
+    }
+
+    .match-date .day {
+        font-size: 1.8rem;
+        font-weight: bold;
+        line-height: 1;
+    }
+
+    .match-date .month {
+        font-size: 0.9rem;
+        text-transform: uppercase;
+    }
+
+    .match-details {
+        padding: 1.5rem;
+        flex-grow: 1;
+    }
+
+    .teams {
+        display: flex;
+        align-items: center;
+        margin-bottom: 1rem;
+        font-weight: bold;
+    }
+
+    .team {
+        flex: 1;
+    }
+
+    .home-team {
+        text-align: right;
+        padding-right: 1rem;
+    }
+
+    .away-team {
+        text-align: left;
+        padding-left: 1rem;
+    }
+
+    .score {
+        font-size: 1.5rem;
+        min-width: 80px;
+        text-align: center;
+        color: #e74c3c;
+    }
+
+    .match-meta {
+        display: flex;
+        gap: 1.5rem;
+        margin: 1rem 0;
+        font-size: 0.9rem;
+        color: #7f8c8d;
+    }
+
+    .match-report {
+        display: inline-block;
+        color: #3498db;
+        text-decoration: none;
+        font-weight: bold;
+        transition: color 0.3s ease;
+    }
+
+    .match-report:hover {
+        color: #2980b9;
+    }
+
+    .no-matches {
+        text-align: center;
+        padding: 2rem;
+        color: #7f8c8d;
+    }
+
+    @media (max-width: 768px) {
+        .match-item {
+            flex-direction: column;
+        }
+        
+        .match-date {
+            flex-direction: row;
+            justify-content: space-around;
+            padding: 0.5rem;
+        }
+        
+        .teams {
+            flex-direction: column;
+            text-align: center;
+        }
+        
+        .home-team, .away-team {
+            text-align: center;
+            padding: 0;
+        }
+        
+        .score {
+            margin: 0.5rem 0;
+        }
+        
+        .match-meta {
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+    }
+</style>
+
+<section class="matches-section">
+    <h1 class="section-title">Match Analysis</h1>
+    
+    <div class="match-filters">
+        <select id="season-filter" class="filter-select">
+            <option value="all" {% if selected_season == 'all' %}selected{% endif %}>All Seasons</option>
+            {% for season in seasons %}
+                <option value="{{ season.year }}" {% if selected_season == season.year|stringformat:"s" %}selected{% endif %}>
+                    {{ season.year }}
+                </option>
+            {% endfor %}
+        </select>
+        
+        <select id="competition-filter" class="filter-select">
+            <option value="all" {% if selected_competition == 'all' %}selected{% endif %}>All Competitions</option>
+            {% for value, label in competition_choices %}
+                <option value="{{ value }}" {% if selected_competition == value %}selected{% endif %}>
+                    {{ label }}
+                </option>
+            {% endfor %}
+        </select>
+    </div>
+    
+    <div class="matches-timeline">
+        {% if matches %}
+            {% for match in matches %}
+            <div class="match-item">
+                <div class="match-date">
+                    <span class="day">{{ match.match_date|date:"d" }}</span>
+                    <span class="month">{{ match.match_date|date:"M"|upper }}</span>
+                </div>
+                <div class="match-details">
+                    <div class="teams">
+                        <span class="team home-team">{{ match.home_team.name }}</span>
+                        <span class="score">
+                            {% if match.home_score is not None and match.away_score is not None %}
+                                {{ match.home_score }} - {{ match.away_score }}
+                            {% else %}
+                                vs
+                            {% endif %}
+                        </span>
+                        <span class="team away-team">{{ match.away_team.name }}</span>
+                    </div>
+                    <div class="match-meta">
+                        <span class="competition">{{ match.get_competition_display }}</span>
+                        <span class="venue">{{ match.venue }}</span>
+                    </div>
+                    <a href="{% url 'match-detail' match.pk %}" class="match-report">View Full Report →</a>
+                </div>
+            </div>
+            {% endfor %}
+        {% else %}
+            <div class="no-matches">No matches found matching your criteria.</div>
+        {% endif %}
+    </div>
+</section>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const seasonFilter = document.getElementById('season-filter');
+        const competitionFilter = document.getElementById('competition-filter');
+        
+        function updateFilters() {
+            const params = new URLSearchParams();
+            
+            if (seasonFilter.value !== 'all') {
+                params.set('season', seasonFilter.value);
+            }
+            
+            if (competitionFilter.value !== 'all') {
+                params.set('competition', competitionFilter.value);
+            }
+            
+            window.location.search = params.toString();
+        }
+        
+        seasonFilter.addEventListener('change', updateFilters);
+        competitionFilter.addEventListener('change', updateFilters);
+    });
+</script>
+{% endblock %}

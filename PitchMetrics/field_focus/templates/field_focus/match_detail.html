@@ -1,0 +1,229 @@
+{% extends "Field_Focus/base.html" %}
+
+{% block content %}
+<style>
+    .match-detail {
+        max-width: 1200px;
+        margin: 0 auto;
+        padding: 2rem;
+    }
+    
+    .match-header {
+        background: #2c3e50;
+        color: white;
+        padding: 2rem;
+        border-radius: 10px 10px 0 0;
+        text-align: center;
+    }
+    
+    .match-teams {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        gap: 2rem;
+        margin-bottom: 1rem;
+    }
+    
+    .team-name {
+        font-size: 1.5rem;
+        font-weight: bold;
+    }
+    
+    .match-score {
+        font-size: 2.5rem;
+        font-weight: bold;
+        color: #e74c3c;
+        min-width: 120px;
+        text-align: center;
+    }
+    
+    .match-meta {
+        display: flex;
+        justify-content: center;
+        gap: 2rem;
+        color: #ecf0f1;
+    }
+    
+    .stats-container {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 2rem;
+        margin-top: 2rem;
+    }
+    
+    .stats-card {
+        background: white;
+        border-radius: 10px;
+        padding: 1.5rem;
+        box-shadow: 0 3px 10px rgba(0,0,0,0.1);
+    }
+    
+    .stats-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 1rem;
+    }
+    
+    .stat-item {
+        margin-bottom: 1rem;
+    }
+    
+    .stat-label {
+        font-weight: bold;
+        color: #7f8c8d;
+    }
+    
+    .stat-value {
+        font-size: 1.2rem;
+    }
+    
+    .performances-table {
+        width: 100%;
+        margin-top: 2rem;
+        background: white;
+        border-radius: 10px;
+        overflow: hidden;
+        box-shadow: 0 3px 10px rgba(0,0,0,0.1);
+    }
+    
+    .performances-table th {
+        background: #2c3e50;
+        color: white;
+        padding: 1rem;
+        text-align: left;
+    }
+    
+    .performances-table td {
+        padding: 1rem;
+        border-bottom: 1px solid #ecf0f1;
+    }
+    
+    .position-tag {
+        display: inline-block;
+        padding: 0.25rem 0.75rem;
+        border-radius: 20px;
+        font-size: 0.8rem;
+        font-weight: bold;
+        color: white;
+    }
+    
+    .goalkeeper { background: #3498db; }
+    .defender { background: #2ecc71; }
+    .midfielder { background: #f39c12; }
+    .forward { background: #e74c3c; }
+    
+    @media (max-width: 768px) {
+        .stats-container {
+            grid-template-columns: 1fr;
+        }
+        
+        .match-teams {
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+        
+        .stats-grid {
+            grid-template-columns: 1fr;
+        }
+    }
+</style>
+
+<div class="match-detail">
+    <div class="match-header">
+        <h1>{{ match.home_team }} vs {{ match.away_team }}</h1>
+        <div class="match-teams">
+            <div class="team-name">{{ match.home_team }}</div>
+            <div class="match-score">{{ match.result }}</div>
+            <div class="team-name">{{ match.away_team }}</div>
+        </div>
+        <div class="match-meta">
+            <span>{{ match.match_date|date:"F j, Y" }}</span>
+            <span>{{ match.get_competition_display }}</span>
+            <span>{{ match.venue }}</span>
+        </div>
+    </div>
+    
+    <div class="stats-container">
+        <div class="stats-card">
+            <h2>Team Statistics</h2>
+            <div class="stats-grid">
+                <div>
+                    <h3>{{ match.home_team }}</h3>
+                    {% if home_stats %}
+                    <div class="stat-item">
+                        <div class="stat-label">Possession</div>
+                        <div class="stat-value">{{ home_stats.possession }}%</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-label">Shots</div>
+                        <div class="stat-value">{{ home_stats.shots }} ({{ home_stats.shots_on_target }} on target)</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-label">Pass Accuracy</div>
+                        <div class="stat-value">{{ home_stats.pass_accuracy }}%</div>
+                    </div>
+                    {% else %}
+                    <p>No stats available</p>
+                    {% endif %}
+                </div>
+                
+                <div>
+                    <h3>{{ match.away_team }}</h3>
+                    {% if away_stats %}
+                    <div class="stat-item">
+                        <div class="stat-label">Possession</div>
+                        <div class="stat-value">{{ away_stats.possession }}%</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-label">Shots</div>
+                        <div class="stat-value">{{ away_stats.shots }} ({{ away_stats.shots_on_target }} on target)</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-label">Pass Accuracy</div>
+                        <div class="stat-value">{{ away_stats.pass_accuracy }}%</div>
+                    </div>
+                    {% else %}
+                    <p>No stats available</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <h2>Player Performances</h2>
+    <table class="performances-table">
+        <thead>
+            <tr>
+                <th>Player</th>
+                <th>Position</th>
+                <th>Goals</th>
+                <th>Assists</th>
+                <th>Rating</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for perf in performances %}
+            <tr>
+                <td>
+                    <a href="{% url 'player-detail' perf.player.pk %}">
+                        {{ perf.player.full_name }} #{{ perf.player.jersey_number }}
+                    </a>
+                </td>
+                <td>
+                    <span class="position-tag {{ perf.player.get_position_display|lower }}">
+                        {{ perf.player.get_position_display }}
+                    </span>
+                </td>
+                <td>{{ perf.goals }}</td>
+                <td>{{ perf.assists }}</td>
+                <td>{{ perf.rating|default:"-" }}</td>
+            </tr>
+            {% empty %}
+            <tr>
+                <td colspan="5">No performance data available</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

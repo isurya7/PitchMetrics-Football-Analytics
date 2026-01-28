@@ -1,0 +1,257 @@
+{% extends "Field_Focus/base.html" %}
+
+{% block content %}
+<style>
+    /* Players Section */
+    .players-section {
+        padding: 2rem;
+        background: #f8f9fa;
+    }
+
+    .container {
+        max-width: 1200px;
+        margin: 0 auto;
+    }
+
+    .section-title {
+        font-size: 2.5rem;
+        color: #2c3e50;
+        margin-bottom: 2rem;
+        text-align: center;
+    }
+
+    .filters {
+        display: flex;
+        justify-content: center;
+        gap: 1rem;
+        margin-bottom: 2rem;
+    }
+
+    .filter-select {
+        padding: 0.5rem 1rem;
+        border-radius: 20px;
+        border: 1px solid #ddd;
+        background: white;
+        font-size: 1rem;
+        cursor: pointer;
+    }
+
+    .players-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+        gap: 2rem;
+    }
+
+    .player-card {
+        background: white;
+        border-radius: 10px;
+        overflow: hidden;
+        box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        transition: transform 0.3s ease, box-shadow 0.3s ease;
+    }
+
+    .player-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 10px 25px rgba(0,0,0,0.15);
+    }
+
+    .player-image {
+        position: relative;
+        height: 200px;
+        overflow: hidden;
+        background: #f0f0f0;
+    }
+
+    .player-image img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        transition: transform 0.5s ease;
+    }
+
+    .player-card:hover .player-image img {
+        transform: scale(1.05);
+    }
+
+    .jersey-number {
+        position: absolute;
+        top: 10px;
+        right: 10px;
+        background: rgba(0,0,0,0.7);
+        color: white;
+        width: 40px;
+        height: 40px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: bold;
+        font-size: 1.2rem;
+    }
+
+    .player-info {
+        padding: 1.5rem;
+    }
+
+    .player-info h3 {
+        margin: 0 0 0.5rem;
+        font-size: 1.5rem;
+        color: #2c3e50;
+    }
+
+    .position-tag {
+        display: inline-block;
+        padding: 0.25rem 0.75rem;
+        border-radius: 20px;
+        font-size: 0.8rem;
+        font-weight: bold;
+        margin-bottom: 1rem;
+        color: white;
+    }
+
+    .position-tag.midfielder { background: #f39c12; }
+    .position-tag.forward { background: #e74c3c; }
+    .position-tag.defender { background: #2ecc71; }
+    .position-tag.goalkeeper { background: #3498db; }
+
+    .stats {
+        display: flex;
+        justify-content: space-between;
+        margin: 1.5rem 0;
+    }
+
+    .stat-item {
+        text-align: center;
+    }
+
+    .stat-value {
+        display: block;
+        font-size: 1.5rem;
+        font-weight: bold;
+        color: #2c3e50;
+    }
+
+    .stat-label {
+        display: block;
+        font-size: 0.8rem;
+        color: #7f8c8d;
+    }
+
+    .view-profile {
+        display: inline-block;
+        color: #3498db;
+        text-decoration: none;
+        font-weight: bold;
+        transition: color 0.3s ease;
+    }
+
+    .view-profile:hover {
+        color: #2980b9;
+    }
+
+    /* Animations */
+    .animate-pop-in {
+        animation: popIn 0.6s cubic-bezier(0.075, 0.82, 0.165, 1) forwards;
+        opacity: 0;
+    }
+
+    @keyframes popIn {
+        0% { opacity: 0; transform: scale(0.8); }
+        100% { opacity: 1; transform: scale(1); }
+    }
+
+    /* Responsive */
+    @media (max-width: 768px) {
+        .players-grid {
+            grid-template-columns: 1fr;
+        }
+        
+        .filters {
+            flex-direction: column;
+        }
+    }
+</style>
+<section class="players-section">
+    <div class="container">
+        <h1 class="section-title animate-pop-in">Player Statistics</h1>
+        
+        <div class="filters">
+            <select id="position-filter" class="filter-select">
+                <option value="all" {% if selected_position == 'all' %}selected{% endif %}>All Positions</option>
+                {% for value, label in positions %}
+                    <option value="{{ value }}" {% if selected_position == value %}selected{% endif %}>{{ label }}</option>
+                {% endfor %}
+            </select>
+            
+            <select id="sort-filter" class="filter-select">
+                <option value="position" {% if selected_sort == 'position' %}selected{% endif %}>Default Sorting</option>
+                <option value="name" {% if selected_sort == 'name' %}selected{% endif %}>Sort by Name</option>
+                <option value="goals" {% if selected_sort == 'goals' %}selected{% endif %}>Sort by Goals</option>
+                <option value="assists" {% if selected_sort == 'assists' %}selected{% endif %}>Sort by Assists</option>
+            </select>
+        </div>
+        
+        <div class="players-grid">
+            {% for player in players %}
+            <div class="player-card" data-position="{{ player.position }}">
+                <div class="player-image">
+                    {% if player.profile_pic %}
+                        <img src="{{ player.profile_pic.url }}" alt="{{ player.full_name }}">
+                    {% else %}
+                        <img src="https://via.placeholder.com/300x200?text=No+Image" alt="No player image">
+                    {% endif %}
+                    <span class="jersey-number">{{ player.jersey_number }}</span>
+                </div>
+                <div class="player-info">
+                    <h3>{{ player.full_name }}</h3>
+                    <span class="position-tag {{ player.get_position_display|lower }}">
+                        {{ player.get_position_display }}
+                    </span>
+                    <div class="stats">
+                        <div class="stat-item">
+                            <span class="stat-value">{{ player.total_goals }}</span>
+                            <span class="stat-label">Goals</span>
+                        </div>
+                        <div class="stat-item">
+                            <span class="stat-value">{{ player.total_assists }}</span>
+                            <span class="stat-label">Assists</span>
+                        </div>
+                        <div class="stat-item">
+                            <span class="stat-value">{{ player.matches_played }}</span>
+                            <span class="stat-label">Matches</span>
+                        </div>
+                    </div>
+                    <a href="{% url 'player-detail' player.pk %}" class="view-profile">View Profile →</a>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const positionFilter = document.getElementById('position-filter');
+        const sortFilter = document.getElementById('sort-filter');
+        
+        // Update filters when selection changes
+        function updateFilters() {
+            const params = new URLSearchParams();
+            
+            if (positionFilter.value !== 'all') {
+                params.set('position', positionFilter.value);
+            }
+            
+            if (sortFilter.value !== 'position') {
+                params.set('sort', sortFilter.value);
+            }
+            
+            // Reload with new parameters
+            window.location.search = params.toString();
+        }
+        
+        positionFilter.addEventListener('change', updateFilters);
+        sortFilter.addEventListener('change', updateFilters);
+    });
+</script>
+{% endblock %}
